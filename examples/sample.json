@@ -1,0 +1,7 @@
+{
+    "projekt": {
+        "nazwa": "Konwerter danych",
+        "formaty": ["json", "yaml", "xml"],
+        "wersja": "1.0"
+    }
+}
