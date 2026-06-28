@@ -3,9 +3,14 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 
 class ConversionError(Exception):
     pass
+
+
+SUPPORTED_EXTENSIONS = [".json", ".yml", ".yaml"]
 
 
 def parse_arguments():
@@ -34,9 +39,11 @@ def check_input_file(file_path):
         raise ConversionError("Podana sciezka nie jest plikiem.")
 
 
-def check_json_extension(file_path):
-    if file_path.suffix.lower() != ".json":
-        raise ConversionError("Na tym etapie program obsluguje tylko pliki JSON.")
+def check_extension(file_path):
+    extension = file_path.suffix.lower()
+
+    if extension not in SUPPORTED_EXTENSIONS:
+        raise ConversionError("Nieobslugiwany format pliku.")
 
 
 def load_json(file_path):
@@ -52,7 +59,46 @@ def save_json(data, file_path):
         with open(file_path, "w", encoding="utf-8") as file:
             json.dump(data, file, indent=4, ensure_ascii=False)
     except OSError:
-        raise ConversionError("Nie udalo sie zapisac pliku wyjsciowego.")
+        raise ConversionError("Nie udalo sie zapisac pliku JSON.")
+
+
+def load_yaml(file_path):
+    with open(file_path, "r", encoding="utf-8") as file:
+        return yaml.safe_load(file)
+
+
+def save_yaml(data, file_path):
+    try:
+        with open(file_path, "w", encoding="utf-8") as file:
+            yaml.safe_dump(data, file, allow_unicode=True, sort_keys=False)
+    except OSError:
+        raise ConversionError("Nie udalo sie zapisac pliku YAML.")
+
+
+def load_data(file_path):
+    extension = file_path.suffix.lower()
+
+    if extension == ".json":
+        return load_json(file_path)
+
+    if extension in [".yml", ".yaml"]:
+        return load_yaml(file_path)
+
+    raise ConversionError("Nieobslugiwany format pliku wejsciowego.")
+
+
+def save_data(data, file_path):
+    extension = file_path.suffix.lower()
+
+    if extension == ".json":
+        save_json(data, file_path)
+        return
+
+    if extension in [".yml", ".yaml"]:
+        save_yaml(data, file_path)
+        return
+
+    raise ConversionError("Nieobslugiwany format pliku wyjsciowego.")
 
 
 def main():
@@ -63,13 +109,13 @@ def main():
 
     try:
         check_input_file(input_path)
-        check_json_extension(input_path)
-        check_json_extension(output_path)
+        check_extension(input_path)
+        check_extension(output_path)
 
-        data = load_json(input_path)
-        save_json(data, output_path)
+        data = load_data(input_path)
+        save_data(data, output_path)
 
-        print("Konwersja JSON zakonczona poprawnie.")
+        print("Konwersja zakonczona poprawnie.")
 
     except ConversionError as error:
         print("Blad:", error)
