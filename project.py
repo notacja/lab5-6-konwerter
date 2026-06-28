@@ -48,10 +48,31 @@ def check_extension(file_path):
         raise ConversionError("Nieobslugiwany format pliku.")
 
 
+def check_paths(input_path, output_path):
+    try:
+        if input_path.resolve() == output_path.resolve():
+            raise ConversionError("Plik wejsciowy i wyjsciowy nie moga byc takie same.")
+    except FileNotFoundError:
+        pass
+
+
+def prepare_output_directory(output_path):
+    output_directory = output_path.parent
+
+    if str(output_directory) and not output_directory.exists():
+        output_directory.mkdir(parents=True, exist_ok=True)
+
+
 def load_json(file_path):
     try:
         with open(file_path, "r", encoding="utf-8") as file:
-            return json.load(file)
+            data = json.load(file)
+
+        if data is None:
+            raise ConversionError("Plik JSON jest pusty.")
+
+        return data
+
     except json.JSONDecodeError:
         raise ConversionError("Plik JSON ma niepoprawna skladnie.")
     except OSError:
@@ -149,7 +170,12 @@ def load_xml(file_path):
     try:
         tree = ET.parse(file_path)
         root = tree.getroot()
+
+        if root is None:
+            raise ConversionError("Plik XML jest pusty.")
+
         return {root.tag: element_to_data(root)}
+
     except ET.ParseError:
         raise ConversionError("Plik XML ma niepoprawna skladnie.")
     except OSError:
@@ -218,6 +244,8 @@ def main():
         check_input_file(input_path)
         check_extension(input_path)
         check_extension(output_path)
+        check_paths(input_path, output_path)
+        prepare_output_directory(output_path)
 
         data = load_data(input_path)
         save_data(data, output_path)
