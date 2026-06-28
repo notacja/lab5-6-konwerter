@@ -52,6 +52,8 @@ def load_json(file_path):
             return json.load(file)
     except json.JSONDecodeError:
         raise ConversionError("Plik JSON ma niepoprawna skladnie.")
+    except OSError:
+        raise ConversionError("Nie udalo sie odczytac pliku JSON.")
 
 
 def save_json(data, file_path):
@@ -63,14 +65,27 @@ def save_json(data, file_path):
 
 
 def load_yaml(file_path):
-    with open(file_path, "r", encoding="utf-8") as file:
-        return yaml.safe_load(file)
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            data = yaml.safe_load(file)
+
+        if data is None:
+            raise ConversionError("Plik YAML jest pusty.")
+
+        return data
+
+    except yaml.YAMLError:
+        raise ConversionError("Plik YAML ma niepoprawna skladnie.")
+    except OSError:
+        raise ConversionError("Nie udalo sie odczytac pliku YAML.")
 
 
 def save_yaml(data, file_path):
     try:
         with open(file_path, "w", encoding="utf-8") as file:
             yaml.safe_dump(data, file, allow_unicode=True, sort_keys=False)
+    except yaml.YAMLError:
+        raise ConversionError("Nie udalo sie poprawnie zapisac danych YAML.")
     except OSError:
         raise ConversionError("Nie udalo sie zapisac pliku YAML.")
 
