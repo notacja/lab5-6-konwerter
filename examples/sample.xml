@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projekt>
+    <nazwa>Konwerter danych</nazwa>
+    <formaty>
+        <item>json</item>
+        <item>yaml</item>
+        <item>xml</item>
+    </formaty>
+    <wersja>1.0</wersja>
+</projekt>
