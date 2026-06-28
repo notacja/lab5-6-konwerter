@@ -1,0 +1,37 @@
+name: Build EXE
+
+on:
+  push:
+    branches:
+      - master
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Instalacja Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalacja zaleznosci
+        shell: powershell
+        run: |
+          .\installResources.ps1
+
+      - name: Budowanie pliku EXE
+        run: |
+          pyinstaller --onefile project.py
+
+      - name: Przeslanie pliku EXE jako artefaktu
+        uses: actions/upload-artifact@v4
+        with:
+          name: converter-exe
+          path: dist/project.exe
